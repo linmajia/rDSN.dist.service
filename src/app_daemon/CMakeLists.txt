@@ -40,7 +40,12 @@ dsn_add_shared_library()
 if(NOT ("$ENV{APPVEYOR}" STREQUAL ""))
     message(STATUS "APPVEYOR = $ENV{APPVEYOR}, skip unit test for ${MY_PROJ_NAME}")
 else()
-    file(COPY test/ DESTINATION "${CMAKE_BINARY_DIR}/test/${MY_PROJ_NAME}")
+    set(stateless_test_dir "${CMAKE_BINARY_DIR}/test/${MY_PROJ_NAME}")
+    file(COPY test/ DESTINATION "${stateless_test_dir}"
+        PATTERN "test.config.service.stateless.ini" EXCLUDE)
+    get_filename_component(stateless_test_packages "${stateless_test_dir}/packages" REALPATH)
+    configure_file(test/test.config.service.stateless.ini
+        "${stateless_test_dir}/test.config.service.stateless.ini" @ONLY)
 endif()
 
 
