@@ -85,8 +85,11 @@ int main(int argc, char** argv)
 
     dsn_app_registration_simple_kv();
 
-    // specify what services and tools will run in config file, then run
-    dsn_run(argc - 1, argv, false);
+    // Replica learning and checkpoints use the data directory cleaned by the test runners.
+    char overwrite[] = "-overwrite";
+    char export_root[] = "nfs.export_root=data";
+    char* runtime_args[] = {argv[0], argv[1], overwrite, export_root};
+    dsn_run(4, runtime_args, false);
 
     while (!dsn::replication::test::g_done.load(std::memory_order_acquire))
     {
